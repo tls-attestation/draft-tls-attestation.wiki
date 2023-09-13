@@ -8,7 +8,7 @@ For that reason, it is important that we enable exchanging AR alongside attestat
 
 ## Design
 
-_Very rough_
+_Very rough, to be (massively) refined_
 
 * A sender that can process AR must include a list of trusted verifiers (e.g., using SKI)
 * If there is a match, the receiver sends an AR signed by one of the verifiers trusted by the peer.
@@ -19,7 +19,7 @@ sequenceDiagram
   participant A
   participant RP
 
-  A->>V: evidence
+  A->>V: evidence{PAT, KAT}
   V->>A: AR_V(evidence{PAT, KAT})
   loop TLS handshake  
     RP->>A: ..., trusted_verifiers(V, W, X)
