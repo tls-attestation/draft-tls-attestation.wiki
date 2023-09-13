@@ -8,10 +8,10 @@ For that reason, it is important that we enable exchanging AR alongside attestat
 
 ## Design
 
-_Very rough, to be (massively) refined_
+_Very rough, to be (massively) refined._
 
 * A sender that can process AR must include a list of trusted verifiers (e.g., using SKI)
-* If there is a match, the receiver sends an AR signed by one of the verifiers trusted by the peer.
+* If there is a match, the receiver sends an AR signed by one of the verifiers trusted by the peer
 
 ```mermaid
 sequenceDiagram
