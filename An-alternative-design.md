@@ -173,8 +173,8 @@ Exch | + key_share*
                                               {CertificateVerify*}  | Auth
                                                         {Finished}  v
                                  <--------     [Application Data*]
-     ^ {Certificate*}
-     | {Attestation*}
+     ^ {Attestation*}
+     | {Certificate*}
 Auth | {CertificateVerify*}
      v {Finished}                -------->
        [Application Data]        <------->      [Application Data]
