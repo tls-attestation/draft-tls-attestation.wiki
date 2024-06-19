@@ -194,4 +194,21 @@ Auth | {CertificateVerify*}
 
 # Binding
 
-TODO(Ionut)
+In order to tie **one** background check attestation session to **one** TLS handshake, the evidence produced by the attester must be cryptographically bound to the handshake. To contend with the limitation on user-provided data in attestation APIs, a new binder token must be created to allow the attester to produce evidence that is bound both to the challenge coming from the Verifier, and to the TLS handshake. The proposed binder token has the following form:
+
+```
+attestation_channel_binder = {
+  &(nonce: 1) => bstr .size (8..64)
+  &(channel_binder: 3) => bstr .size (16..64)
+}
+```
+
+In this context, `nonce` is the challenge from the Verifier and `channel_binder` is a value tying the evidence to the handshake. The attester takes a hash (using the hash algorithm negotiated during handshake) of the `attestation_channel_binder` and uses that as the challenge when issuing attestation evidence.
+
+The channel binder (`channel_binder`) is a value obtained through a new extension of the typical TLS handshake key schedule. It is computed using Derive-Secret from Master Secret, using the messages up to and including ServerHello as the Handshake Context, and with 'attestation-binder' as the label. Computation of this value using the notation from RFC8446 looks as follows:
+
+```
+channel_binder = Derive-Secret(Master Secret, "attestation-binder", ClientHello..ServerHello)
+```
+  
+**NOTE:** An extension to the key schedule is required for computing 'channel_binder' due to shortcomings in the design of TLS exporters. Given the need for the binder to be unique to the current handshake, it must either incorporate a handshake secret or a transcript of the handshake which includes the entire key exchange. Thus, the guarantees of the Early Exporter are insufficient. At the same time, the binder is required before the Finished message, therefore the TLS-Exporter interface is not available for its generation.
