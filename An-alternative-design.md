@@ -36,7 +36,7 @@ The client solicits the server as follows:
 
 * I'd like attestation evidence from you
   * in one of these formats
-  * using this nonce
+  * using this nonce-seed (see binding)
 * I'd like attestation results from you
   * in one of these formats
   * signed by these verifiers
@@ -47,7 +47,7 @@ Formally:
 attestation-solicit-CH = non-empty<{
   ? evidence: {
     formats: [ + media-type ]
-    nonce: bytes
+    nonce-seed: bytes
   }
   ? attestation-result: {
     formats: [ + media-type ]
@@ -75,13 +75,13 @@ The server replies selecting at most one among the choices offered by the client
 
 * Give me evidence
   * in this format
-  * using this nonce 
+  * using this nonce-seed (see binder)
 
 OR
 
 * Give me attestation results
   * in this format
-  * signed by these verifier
+  * signed by this verifier
 
 The server indicates that there is no match (i.e., it can't deal with any of the offered attestations) by returning an empty attestation-offer.
 
@@ -103,7 +103,7 @@ attestation-offer-SH = {
 
 ### What the server chose among the client's requests
 
-The server replies selecting at most one among the requests made by the client:
+The server replies by selecting at most one among the requests made by the client:
 
 * I will give you attestation evidence
   * in this format
@@ -212,3 +212,33 @@ channel_binder = Derive-Secret(Master Secret, "attestation-binder", ClientHello.
 ```
   
 **NOTE:** An extension to the key schedule is required for computing 'channel_binder' due to shortcomings in the design of TLS exporters. Given the need for the binder to be unique to the current handshake, it must either incorporate a handshake secret or a transcript of the handshake which includes the entire key exchange. Thus, the guarantees of the Early Exporter are insufficient (as it only covers the ClientHello). At the same time, the binder is required before the Finished message, therefore the TLS-Exporter interface is not available for its generation.
+
+## Invasive approach
+
+We could add a new `handshake_exporter_secret` derivation:
+
+```
+                  [...]
+                    |
+                    v
+     (EC)DHE --> HKDF-Extract = Handshake Secret
+                    |
+                  [...]
+                    |
+                    +-----> Derive-Secret(., "h exp master",
+                    |                     ClientHello...ServerHello)
+                    |              = handshake_exporter_secret
+                    v
+               Derive-Secret(., "derived", "")
+                    |
+                    v
+                  [...]
+```
+
+And use it as a new exporter secret to derive the nonce used in the remote attestation session via `TLS-Exporter("attestation-binder", nonce-seed, nonce-size)`:
+
+```
+attestation_binder = 
+    HKDF-Expand-Label(Derive-Secret(handshake_exporter_secret, "attestation-binder", ""),
+                      "exporter", Hash(nonce-seed), nonce-sizelength)
+```
