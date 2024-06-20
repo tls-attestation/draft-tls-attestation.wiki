@@ -1,3 +1,10 @@
+---
+
+**NOTE:** This page and any associated discussion has been moved to https://github.com/tls-attestation/draft-tls-attestation/discussions/61
+
+---
+
+
 In the following, _"attestation"_ is a shorthand for _"attestation about the handshake signing key (TIK)"_.
 
 An "attestation about the TIK" means a trustworthy statement made by a root-of-trust that the TIK is held in a secure and confidential environment.  For example: a confidential computing workload, a secure enclave, an HSM.
