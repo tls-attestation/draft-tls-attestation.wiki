@@ -194,9 +194,9 @@ Auth | {CertificateVerify*}
 
 # Binding
 
-In order to tie **one** background check attestation session to **one** TLS handshake, the evidence produced by the attester must be cryptographically bound to the handshake. To contend with the limitation on user-provided data in attestation APIs, a nonce must be derived from the seed nonce negotiated during the handshake.
+In order to tie **one** background check attestation session to **one** TLS handshake, the evidence produced by the attester must be cryptographically bound to the handshake. To contend with the limitation on user-provided data in attestation APIs, a nonce (or channel binder) must be derived from the seed nonce negotiated during the handshake.
 
-The channel binder is a value obtained through the TLS Exporter interface defined by RFC8446, but using a new exporter secret value that is added to the typical TLS key schedule. This new 'handshake_exporter_secret' is computed using Derive-Secret from Handshake Secret, using the messages up to and including ServerHello as the Handshake Context, and with "h exp master" as the label. Derivation of the new exporter secret using the notation from RFC8446 looks as follows:
+The channel binder is obtained through the TLS Exporter interface defined by RFC8446, but using a new exporter secret value which is added to the typical TLS key schedule. This new 'handshake_exporter_secret' is computed using Derive-Secret from Handshake Secret, using the messages up to and including ServerHello as the Handshake Context, and with "h exp master" as the label. Derivation of the new exporter secret using the notation from RFC8446 looks as follows:
 
 ```
                   [...]
