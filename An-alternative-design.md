@@ -194,28 +194,9 @@ Auth | {CertificateVerify*}
 
 # Binding
 
-In order to tie **one** background check attestation session to **one** TLS handshake, the evidence produced by the attester must be cryptographically bound to the handshake. To contend with the limitation on user-provided data in attestation APIs, a new binder token must be created to allow the attester to produce evidence that is bound both to the challenge coming from the Verifier, and to the TLS handshake. The proposed binder token has the following form:
+In order to tie **one** background check attestation session to **one** TLS handshake, the evidence produced by the attester must be cryptographically bound to the handshake. To contend with the limitation on user-provided data in attestation APIs, a nonce must be derived from the seed nonce negotiated during the handshake.
 
-```
-attestation_channel_binder = {
-  &(nonce: 1) => bstr .size (8..64)
-  &(channel_binder: 3) => bstr .size (16..64)
-}
-```
-
-In this context, `nonce` is the challenge from the Verifier and `channel_binder` is a value tying the evidence to the handshake. The attester takes a hash (using the hash algorithm negotiated during handshake) of the `attestation_channel_binder` and uses that as the challenge when issuing attestation evidence.
-
-The channel binder (`channel_binder`) is a value obtained through a new extension of the typical TLS handshake key schedule. It is computed using Derive-Secret from Master Secret, using the messages up to and including ServerHello as the Handshake Context, and with 'attestation-binder' as the label. Computation of this value using the notation from RFC8446 looks as follows:
-
-```
-channel_binder = Derive-Secret(Master Secret, "attestation-binder", ClientHello..ServerHello)
-```
-  
-**NOTE:** An extension to the key schedule is required for computing 'channel_binder' due to shortcomings in the design of TLS exporters. Given the need for the binder to be unique to the current handshake, it must either incorporate a handshake secret or a transcript of the handshake which includes the entire key exchange. Thus, the guarantees of the Early Exporter are insufficient (as it only covers the ClientHello). At the same time, the binder is required before the Finished message, therefore the TLS-Exporter interface is not available for its generation.
-
-## Invasive approach
-
-We could add a new `handshake_exporter_secret` derivation:
+The channel binder is a value obtained through the TLS Exporter interface defined by RFC8446, but using a new exporter secret value that is added to the typical TLS key schedule. This new 'handshake_exporter_secret' is computed using Derive-Secret from Handshake Secret, using the messages up to and including ServerHello as the Handshake Context, and with "h exp master" as the label. Derivation of the new exporter secret using the notation from RFC8446 looks as follows:
 
 ```
                   [...]
@@ -235,10 +216,12 @@ We could add a new `handshake_exporter_secret` derivation:
                   [...]
 ```
 
-And use it as a new exporter secret to derive the nonce used in the remote attestation session via `TLS-Exporter("attestation-binder", nonce-seed, nonce-size)`:
+The nonce to be used in the remote attestation session is computed as a call to TLS-Exporter, using 'handshake_exporter_secret', with a label of "attestation-binder" and with the negotiated seed nonce as the nonce. In RFC8446 notation, this would look as follows:
 
 ```
-attestation_binder = 
-    HKDF-Expand-Label(Derive-Secret(handshake_exporter_secret, "attestation-binder", ""),
-                      "exporter", Hash(nonce-seed), nonce-sizelength)
+nonce = TLS-Exporter("attestation-binder", nonce-seed, nonce-size)
+      = HKDF-Expand-Label(Derive-Secret(handshake_exporter_secret, "attestation-binder", ""),
+                      "exporter", Hash(nonce-seed), nonce-size)
 ```
+  
+**NOTE:** An extension to the key schedule is required for computing the binding nonce due to shortcomings in the design of TLS exporters. Given the need for the binder to be unique to the current handshake, it must either incorporate a handshake secret or a transcript of the handshake which includes the entire key exchange. Thus, the guarantees of the Early Exporter are insufficient (as it only covers the ClientHello). At the same time, the binder is required before the Finished message, therefore the TLS-Exporter interface is not available for its generation.
