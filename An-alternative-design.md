@@ -196,7 +196,7 @@ Auth | {CertificateVerify*}
 
 In order to tie **one** background check attestation session to **one** TLS handshake, the evidence produced by the attester must be cryptographically bound to the handshake. To contend with the limitation on user-provided data in attestation APIs, a nonce (or channel binder) must be derived from the seed nonce negotiated during the handshake.
 
-The channel binder is obtained through the TLS Exporter interface defined by RFC8446, but using a new exporter secret value which is added to the typical TLS key schedule. This new 'handshake_exporter_secret' is computed using Derive-Secret from Handshake Secret, using the messages up to and including ServerHello as the Handshake Context, and with "h exp master" as the label. Derivation of the new exporter secret using the notation from RFC8446 looks as follows:
+The channel binder is obtained through the TLS Exporter interface defined by RFC8446, but using a new exporter secret value which is added to the typical TLS key schedule. This new 'handshake_exporter_secret' is computed using Derive-Secret from Handshake Secret, using the key exchange messages (i.e., up to and including ServerHello) as the Handshake Context, and with "h exp master" as the label. Derivation of the new exporter secret using the notation from RFC8446 looks as follows:
 
 ```
                   [...]
@@ -218,7 +218,7 @@ The channel binder is obtained through the TLS Exporter interface defined by RFC
 
 The existence of this new exporter secret also implies a new exporter API to be offered by TLS libraries (e.g., `SSL_export_keying_material_handshake`).
 
-The nonce to be used in the remote attestation session is computed as a call to TLS-Exporter, using 'handshake_exporter_secret', with a label of "attestation-binder" and with the negotiated seed nonce as the nonce. In RFC8446 notation, this would look as follows:
+The nonce to be used in the remote attestation session is computed as a TLS-Exporter operation using 'handshake_exporter_secret', with a label of "attestation-binder" and with the negotiated seed nonce as the nonce. In RFC8446 notation, this would look as follows:
 
 ```
 nonce = TLS-Exporter("attestation-binder", nonce-seed, nonce-size)
