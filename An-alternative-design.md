@@ -216,6 +216,8 @@ The channel binder is obtained through the TLS Exporter interface defined by RFC
                   [...]
 ```
 
+The existence of this new exporter secret also implies a new exporter API to be offered by TLS libraries (e.g., `SSL_export_keying_material_handshake`).
+
 The nonce to be used in the remote attestation session is computed as a call to TLS-Exporter, using 'handshake_exporter_secret', with a label of "attestation-binder" and with the negotiated seed nonce as the nonce. In RFC8446 notation, this would look as follows:
 
 ```
