@@ -75,3 +75,15 @@ The Relying Party then makes trust decisions about the Attester based on the con
    |            |               |      Party  | appraisal policy
    '------------'               '-------------'
 ~~~~
+
+# Need for combining TLS with Attestation
+
+TLS provides end point authentication using keys which are exchanged during channel establishment prior to communication between end points.
+
+The receiver (for example a client) receives in a Certificate Verify Message, the public key of a sender (the server) and thus authenticates the senders credentials and its identity. However this does not guarantee that stored secret credentials and the operating environment of the sender (the server) pertaining to shared key has not been compromised. 
+
+Remote Attestation of the sender (the server) allows a receiver (the client) to ensure that the key and the operating environment is in a trustworthy state.
+ 
+## Various ways of combining TLS Protocol with Attestation
+
+## Benefits of currently adopted approach 
