@@ -139,10 +139,10 @@ The following sections cover the pros and cons of the three approaches described
 
 ### Pre-HS attestation (e.g., Intel's RA-TLS)
 
+* Lacks negotiation: the attester and relying party must have a pre-established relationship that allows them to exchange evidence or attestation results without agreement during the handshake
 * Without leaking privEK:
     * Replay: Attacker can replay evidence but not succeed in establishing the connection. We call it such proposals are potentially vulnerable to replay attacks at the "attestation layer". 
     * Potentially DoS: Depending on how much time it takes to verify the evidence, we can probably make a case for DoS attack for "Client as Attester".
-    * Lacks negotiation: the attester and relying party must have a pre-established relationship that allows them to exchange evidence or attestation results without agreement during the handshake
 * With leaking privEK (The protocol provides no guarantees when privEK is leaked or compromised):
     * Attacker can replay evidence and also succeed in establishing the connection.
 
