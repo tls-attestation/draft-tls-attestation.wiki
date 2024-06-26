@@ -114,12 +114,45 @@ The Relying Party then makes trust decisions about the Attester based on the con
 
 # Need for combining TLS with Attestation
 
-TLS provides end point authentication using keys which are exchanged during channel establishment prior to communication between end points.
+As described previously, TLS provides end point authentication using keys which are exchanged during channel establishment prior to communication between end points.
 
-The receiver (for example a client) receives in a Certificate Verify Message, the public key of a sender (the server) and thus authenticates the senders credentials and its identity. However this does not guarantee that stored secret credentials and the operating environment of the sender (the server) pertaining to shared key has not been compromised. 
+During the handshake the receiver (for example a client) obtains from the Certificate message a certificate with the public key of the sender (the server), and from CertificateVerify a proof-of-possession of the associated private key. It can then check the certificate and the signature to ensure the identity of the peer. However this does not guarantee that stored secret credentials and the operating environment of the sender (the server) pertaining to shared key have not been compromised.
 
-Remote Attestation of the sender (the server) allows a receiver (the client) to ensure that the key and the operating environment is in a trustworthy state.
+Remote Attestation of the sender (the server) allows a receiver (the client) to verify that the key and the operating environment is in a trustworthy state.
  
 ## Various ways of combining TLS Protocol with Attestation
 
-## Benefits of currently adopted approach 
+To leverage remote attestation as an authentication mechanism, the timing and overlap between TLS handshake and remote attestation session can take different shapes:
+
+* pre-HS attestation: the attester collects evidence (and potentially exchanges them for attestation results) before beginning the TLS handshake
+* intra-HS attestation: both the evidence collection by the attester and the appraisal by the verifier (either kicked-off by attester or by relying-party) is nested within the TLS handshake
+* post-HS attestation: collection of evidence and/or appraisal happens after the TLS handshake
+
+Designs exist for all three options. Our internet draft takes the middle approach - it embeds the remote attestation session as an authentication mechanism within the TLS handshake. A comparison between these approaches is given below.
+
+## Benefits of our approach
+
+The following sections cover the pros and cons of the three approaches described above. The following symbols are used throughout:
+
+* **privEK** = Server's private identity key
+* **privAK** = Attestation key (used to sign attestation evidence)
+
+### Pre-HS attestation (e.g., Intel's RA-TLS)
+
+* Without leaking privEK:
+    * Replay: Attacker can replay evidence but not succeed in establishing the connection. We call it such proposals are potentially vulnerable to replay attacks at the "attestation layer". 
+    * Potentially DoS: Depending on how much time it takes to verify the evidence, we can probably make a case for DoS attack for "Client as Attester".
+    * Lacks negotiation: the attester and relying party must have a pre-established relationship that allows them to exchange evidence or attestation results without agreement during the handshake
+* With leaking privEK (The protocol provides no guarantees when privEK is leaked or compromised):
+    * Attacker can replay evidence and also succeed in establishing the connection.
+
+### Post-HS attestation (e.g., SCONE)
+
+* High Latency: Additional round-trip (or at least half round-trip if TLS Client nonce [rather than independent attestation nonce] is used in exporter): nice graphs in Carsten's paper
+* Apparently no security issues
+
+### Intra-HS attestation (e.g., our I-D)
+
+* Even with leaking privEK: Attacker cannot replay evidence (since it is signed by privAK) as the additional freshness check at the client side will fail (assuming Server as Attester). 
+* Multiple failed connections may also help the client detect that privEK has been leaked.
+* Low latency compared to post-HS attestation (since evidence is within Certificate message in intra)
