@@ -1,15 +1,15 @@
 # What is Transport Layer Security
 
-In order for two peers on the internet to exchange data securely, they must establish a secure communication channel. The establishment process typically ensures privacy and authenticity, while the secure channel typically protects (via cryptographic means) the confidentiality and integrity of data exchanged over it. When interacting with a banking institution, for example, we must be reassured we're communicating with the correct entity, and that our information is both confidential and immutable to any 3rd party.
+In order to securely exchange data over the internet, two peers must establish a secure communication channel, typically ensuring privacy and authenticity during the establishment process, and protecting the confidentiality and integrity of the data exchanged over it through cryptographic means. For instance, when interacting with a bank online, it's crucial to verify the bank's identity and ensure that sensitive financial information remains confidential and unaltered.
 
-The Transport Layer Security (TLS) protocol embodies this goal. Two peers first engage in the TLS handshake protocol which sets up the basis for the TLS record protocol (i.e., the secure channel).
+The Transport Layer Security (TLS) protocol achieves this goal. It consists of two main components: the TLS handshake protocol, which sets up the secure channel, and the TLS record protocol, which uses the channel to transmit data securely.
 
 ## TLS Handshake
 
 The TLS Handshake allows a client (the initiator of the protocol) to bootstrap a secure channel together with a server. The role of the handshake is to provision a shared cryptographic framework while verifying the identity and trustworthiness of the peers. Shown below is a sequence diagram of the protocol. The handshake enables the peers (through its messages):
 
-* to negotiate details regarding the handshake and secure channel, e.g., cryptographic primitives to use (ClientHello, ServerHello, EncryptedExtensions)
-* to establish shared cryptographic material via a key exchange mechanism (ClientHello, ServerHello, Finished)
+* to negotiate details regarding the handshake and secure channel, e.g., encryption algorithms and protocols (ClientHello, ServerHello, EncryptedExtensions)
+* to establish shared cryptographic material for encrypting and decrypting data (ClientHello, ServerHello, Finished)
 * to authenticate each other (CertificateRequest, Certificate, CertificateVerify)
 
 ```mermaid
