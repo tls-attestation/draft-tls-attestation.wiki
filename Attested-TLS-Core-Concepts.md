@@ -1,15 +1,15 @@
 # What is Transport Layer Security
 
-In order for two peers on the internet to exchange data securely, they must establish a secure communication channel. The establishment process typically ensures the privacy and authenticity, while the secure channel typically protects (via cryptographic means) the confidentiality and integrity of data exchanged over it. TODO: give example of use-case
+In order for two peers on the internet to exchange data securely, they must establish a secure communication channel. The establishment process typically ensures privacy and authenticity, while the secure channel typically protects (via cryptographic means) the confidentiality and integrity of data exchanged over it. When interacting with a banking institution, for example, we must be reassured we're communicating with the correct entity, and that our information is both confidential and immutable to any 3rd party.
 
 The Transport Layer Security (TLS) protocol embodies this goal. Two peers first engage in the TLS handshake protocol which sets up the basis for the TLS record protocol (i.e., the secure channel).
 
 ## TLS Handshake
 
-The TLS Handshake allows a client (the initiator of the protocol) to bootstrap a secure channel together with a server. The role of the handshake is to provision a shared cryptographic framework while verifying the identity and trustworthiness of the peers. Shown below is a sequence diagram of the protocol. The handshake enables the peers:
+The TLS Handshake allows a client (the initiator of the protocol) to bootstrap a secure channel together with a server. The role of the handshake is to provision a shared cryptographic framework while verifying the identity and trustworthiness of the peers. Shown below is a sequence diagram of the protocol. The handshake enables the peers (through its messages):
 
 * to negotiate details regarding the handshake and secure channel, e.g., cryptographic primitives to use (ClientHello, ServerHello, EncryptedExtensions)
-* to establish shared cryptographic material (ClientHello, ServerHello, Finished)
+* to establish shared cryptographic material via a key exchange mechanism (ClientHello, ServerHello, Finished)
 * to authenticate each other (CertificateRequest, Certificate, CertificateVerify)
 
 ```mermaid
@@ -22,7 +22,7 @@ sequenceDiagram
 
 ### Authentication
 
-Authentication is one of the core purposes of the TLS handshake, as the security of a communication channel only makes sense if you can be assured of the identity of your peer. In the case of TLS, the identity of an entity rests with a cryptograhic key pair. During the handshake the entity provides a credential certifying the link between the key and the logical identity of the owner, who then proves possession of the key by using it to sign a transcript. Peers must be able to verify the credential and the signature, completing the authentication and allowing the secure channel to be established.
+Authentication is one of the core purposes of the TLS handshake, as the security of a communication channel only makes sense if you can be assured of the identity of your peer. In the case of TLS, the identity of an entity rests with a cryptograhic key pair. During the handshake the entity provides a credential certifying the link between a public key and the logical identity of the owner, who then proves possession of the corresponding private key by signing a transcript. Peers must be able to verify the credential and the signature, completing the authentication and allowing the secure channel to be established.
 
 Traditionally, x509 certificates are the credential of choice. Certificates are issued by a Certification Authority (CA) which allows any relying party that trusts the CA to verify the certificate. Even though the CA can perform checks to ensure the security stance of the entity before issuing a certificate, the static nature of the credential limits the guarantees offered. For example, the certificate does not reflect the current state of its owner.
 
