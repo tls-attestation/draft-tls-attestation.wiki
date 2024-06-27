@@ -41,7 +41,7 @@ sequenceDiagram
 
 # What is Attestation ?
 
-An entity (be it a device or a compute environment), sometimes need to make verifiable claims about its security characteristics. This can be needed as a prerequisite step before any secure interaction can be undertaken with the entity. For example, a Relying Party prior to admitting the device in a network or releasing some sensitive resources (data and code) into its compute environment, needs to assess the trustworthiness of the entity.
+An entity (be it a device or a compute environment), sometimes need to make verifiable claims about its security characteristics. These claims needs to be appraised/assessed as a prerequisite step before any secure interaction can be undertaken with the entity. For example, a Relying Party prior to admitting the device in a network or releasing some sensitive resources (data and code) into its compute environment, needs to assess the trustworthiness of the entity.
 The means by which an entity can be evaluated for trustworthiness is known as attestation. Stated alternatively, attestation is the system by which an entity produces evidence about itself that another party can use to evaluate the trustworthiness of that entity.
 
 ## Process of Attestation
