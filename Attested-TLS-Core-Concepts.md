@@ -1,6 +1,8 @@
 # What is Transport Layer Security
 
-In order to securely exchange data over the internet, two peers must establish a secure communication channel, typically ensuring privacy and authenticity during the establishment process, and protecting the confidentiality and integrity of the data exchanged over it through cryptographic means. For instance, when interacting with a bank online, it's crucial to verify the bank's identity and ensure that sensitive financial information remains confidential and unaltered.
+To securely exchange data over the internet, two peers need to establish a secure communication channel.
+This involves ensuring privacy and authenticity during the establishment process and safeguarding the confidentiality and integrity of the exchanged data using cryptographic methods.
+For instance, when interacting with a bank online, it's crucial to verify the bank's identity and ensure that sensitive financial information remains confidential and unaltered.
 
 The Transport Layer Security (TLS) protocol achieves this goal. It consists of two main components: the TLS handshake protocol, which sets up the secure channel, and the TLS record protocol, which uses the channel to transmit data securely.
 
