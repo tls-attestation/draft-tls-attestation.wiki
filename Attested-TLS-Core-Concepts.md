@@ -26,7 +26,7 @@ sequenceDiagram
 
 Authentication is one of the core purposes of the TLS handshake, as the security of a communication channel only makes sense if you can be assured of the identity of your peer. In the case of TLS, the identity of an entity rests with a cryptograhic key pair. During the handshake the entity provides a credential certifying the link between a public key and the logical identity of the owner, who then proves possession of the corresponding private key by signing a transcript. Peers must be able to verify the credential and the signature, completing the authentication and allowing the secure channel to be established.
 
-Traditionally, x509 certificates are the credential of choice. Certificates are issued by a Certification Authority (CA) which allows any relying party that trusts the CA to verify the certificate. Even though the CA can perform checks to ensure the security stance of the entity before issuing a certificate, the static nature of the credential limits the guarantees offered. For example, the certificate does not reflect the current state of its owner.
+Traditionally, X.509 certificates are the credential of choice. Certificates are issued by a Certification Authority (CA) which allows any relying party that trusts the CA to verify the certificate. Even though the CA can perform checks to ensure the security stance of the entity before issuing a certificate, the static nature of the credential limits the guarantees offered. For example, the certificate does not reflect the current state of its owner.
 
 Even though the authentication mechanisms stand out as a discrete component of the handshake, their integration within the protocol flow must be cryptographically robust against specific types of attacks. In the diagram below Mallory is able to impersonate Bob by relaying messages between them. The TLS handshake is generally secure against this attack.
 
@@ -43,8 +43,8 @@ sequenceDiagram
 
 # What is Attestation ?
 
-An entity (be it a device or a compute environment), sometimes need to make verifiable claims about its security characteristics. These claims needs to be appraised/assessed as a prerequisite step before any secure interaction can be undertaken with the entity. For example, a Relying Party prior to admitting the device in a network or releasing some sensitive resources (data and code) into its compute environment, needs to assess the trustworthiness of the entity.
-The means by which an entity can be evaluated for trustworthiness is known as attestation. Stated alternatively, attestation is the system by which an entity produces evidence about itself that another party can use to evaluate the trustworthiness of that entity.
+An entity (be it a device or a compute environment), sometimes needs to make verifiable claims about its security characteristics. These claims needs to be appraised/assessed as a prerequisite step before any secure interaction can be undertaken with the entity. For example, a Relying Party prior to admitting the device in a network or releasing some sensitive resources (data and code) into its compute environment, needs to assess the trustworthiness of the entity.
+The means by which an entity can be evaluated for trustworthiness is known as _Attestation_. Stated alternatively, attestation is the system by which an entity produces evidence about itself that another party can use to evaluate the trustworthiness of that entity.
 
 ## Process of Attestation
 Broadly speaking, attestation is a matched pair of the following operations: 
@@ -58,7 +58,7 @@ Although endorsement and verification are a matched pair, they are usually perfo
 ### Need for an Attestation Verifier
 
 Evaluation or appraisal of evidence for trustworthiness can be rather complex.
-This is because it requires apriori knowledge about correct Endorsements for the entity prior to performing the appraisal. Hence it is deemed unrealistic that every Relying Party is capable of the appraisal of Evidence. Hence that burden is typically offloaded to an Attestation Verifier. 
+This is because it requires a priori knowledge about correct Endorsements for the entity prior to performing the appraisal. Hence it is deemed unrealistic that every Relying Party is capable of the appraisal of Evidence. Hence that burden is typically offloaded to an Attestation Verifier. 
 
 Endorsement and verification are a matched pair, entwined in a producer-consumer relationship. There can be no verification without endorsement because endorsement provides the reference and the source of truth against which a running system can be compared. Verification is fundamentally a process of comparison. Verification cannot happen in a vacuum, because then there would be no point of reference, and hence nothing to compare against. 
  
@@ -118,7 +118,7 @@ The Relying Party then makes trust decisions about the Attester based on the con
 
 As described previously, TLS provides end point authentication using keys which are exchanged during channel establishment prior to communication between end points.
 
-During the handshake the receiver (for example a client) obtains from the Certificate message a certificate with the public key of the sender (the server), and from CertificateVerify a proof-of-possession of the associated private key. It can then check the certificate and the signature to ensure the identity of the peer. However this does not guarantee that stored secret credentials and the operating environment of the sender (the server) pertaining to shared key have not been compromised.
+During the handshake the receiver (for example a client) obtains from the Certificate message a certificate with the public key of the sender (the server), and from the CertificateVerify message, a proof-of-possession of the associated private key. It can then check the certificate and the signature to ensure the identity of the peer. However this does not guarantee that stored secret credentials and the operating environment of the sender (the server) pertaining to the shared key have not been compromised.
 
 Remote Attestation of the sender (the server) allows a receiver (the client) to verify that the key and the operating environment is in a trustworthy state.
  
@@ -126,8 +126,8 @@ Remote Attestation of the sender (the server) allows a receiver (the client) to 
 
 To leverage remote attestation as an authentication mechanism, the timing and overlap between TLS handshake and remote attestation session can take different shapes:
 
-* pre-HS attestation: the attester collects evidence (and potentially exchanges them for attestation results) before beginning the TLS handshake
-* intra-HS attestation: both the evidence collection by the attester and the appraisal by the verifier (either kicked-off by attester or by relying-party) is nested within the TLS handshake
+* pre-handshake (pre-HS) attestation: the attester collects evidence (and potentially exchanges them for attestation results) before beginning the TLS handshake
+* intra-HS attestation: both the evidence collection by the attester and the appraisal by the verifier (either kicked-off by attester or by relying party) is nested within the TLS handshake
 * post-HS attestation: collection of evidence and/or appraisal happens after the TLS handshake
 
 Designs exist for all three options. Our internet draft takes the middle approach - it embeds the remote attestation session as an authentication mechanism within the TLS handshake. A comparison between these approaches is given below.
@@ -143,14 +143,14 @@ The following sections cover the pros and cons of the three approaches described
 
 * Lacks negotiation: the attester and relying party must have a pre-established relationship that allows them to exchange evidence or attestation results without agreement during the handshake
 * Without leaking privEK:
-    * Replay: Attacker can replay evidence but not succeed in establishing the connection. We call it such proposals are potentially vulnerable to replay attacks at the "attestation layer". 
+    * Replay: Attacker can replay evidence but not succeed in establishing the connection. Such proposals are potentially vulnerable to replay attacks at the "attestation layer". 
     * Potentially DoS: Depending on how much time it takes to verify the evidence, we can probably make a case for DoS attack for "Client as Attester".
 * With leaking privEK (The protocol provides no guarantees when privEK is leaked or compromised):
     * Attacker can replay evidence and also succeed in establishing the connection.
 
 ### Post-HS attestation (e.g., SCONE)
 
-* High Latency: Additional round-trip (or at least half round-trip if TLS Client nonce [rather than independent attestation nonce] is used in exporter): nice graphs in Carsten's paper
+* High Latency: Additional round-trip (or at least half round-trip if the TLS Client nonce, rather than an independent attestation nonce, is used in the exporter): nice graphs in Carsten's paper
 * Apparently no security issues
 
 ### Intra-HS attestation (e.g., our I-D)
